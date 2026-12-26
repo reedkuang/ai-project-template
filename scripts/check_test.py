@@ -93,6 +93,9 @@ class CheckScriptTests(unittest.TestCase):
             shutil.rmtree(root / ".agents/skills/init-project")
             self.assertEqual(check.collect_failures(root), [])
 
+    def test_current_repository_passes(self) -> None:
+        self.assertEqual(check.collect_failures(check.ROOT), [])
+
     def test_missing_required_entry_fails(self) -> None:
         for name in REQUIRED_ENTRIES:
             with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
