@@ -1,0 +1,19 @@
+name: 模板验证
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 scripts/check.py
+      - run: python3 -m unittest discover -s scripts -p '*_test.py' -v
+      # 项目初始化后，在此追加语言相关的测试、Lint、构建与生成物差异检查步骤。

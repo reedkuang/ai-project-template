@@ -38,7 +38,7 @@ description: "当基于 ai-project-template 新建项目、首次落地具体技
 | `README.md` | 项目名称、定位、技术栈、目录导览、本地验证命令与 `init-project` 是否保留 |
 | `docs/standards/project/agent-workflow.md` | 验证入口占位表（单元测试、Lint、集成/端到端、构建、代码生成）与生成步骤说明 |
 | `docs/rfcs/TEMPLATE.md` | 契约与架构影响索引、Phase 1 冻结清单中的契约目录、迁移路径与生成命令占位 |
-| `.github/PULL_REQUEST_TEMPLATE.md` | 验证证据占位与项目自检项（若该文件已存在，按需替换；模板仓库后续任务会补齐） |
+| `.github/PULL_REQUEST_TEMPLATE.md` | 更新验证证据占位与项目自检项 |
 
 约束：
 
@@ -50,7 +50,7 @@ description: "当基于 ai-project-template 新建项目、首次落地具体技
 
 - 为主要源码目录、共享契约目录（若有）、测试或部署目录按需创建局部 `AGENTS.md`：只写局部约束、事实来源、生成物禁忌、验证命令与禁忌操作，不复制根 `AGENTS.md` 全文。
 - 在根 `AGENTS.md` 启动路由表中接入这些局部入口，确保每行指向真实存在的路径。
-- 按需更新 `.github/workflows/ci.yml`（若该文件已存在）：在基础护栏步骤后追加项目实际的测试、Lint、构建与生成物漂移检查；模板仓库后续任务会补齐该文件。
+- 更新 `.github/workflows/ci.yml`：在基础护栏步骤后追加项目实际的测试、Lint、构建与生成物漂移检查。
 - 按需扩展 `scripts/check.py`：将新增必选入口加入 `REQUIRED`，或在 `collect_failures` 末尾的扩展检查点追加技术栈边界、生成物一致性或目录约束检查，并为新增检查补充 `scripts/check_test.py` 用例。
 
 ### 4. 按选择移除 `init-project`
