@@ -1,25 +1,25 @@
 # Git 开发流程规范
 
-本文档定义 Agent 和个人开发者在本仓库内执行可提交任务时的 git 工作方式。团队发布分支、保护分支、review 人数、merge queue 和 CI 门禁不在本文档范围内。
+本文档定义 Agent 和个人开发者在本仓库内执行文件修改与提交任务时的 git 工作方式。团队发布分支、保护分支、review 人数、merge queue 和 CI 门禁不在本文档范围内。
 
 ## 核心原则
 
-- 所有需要提交的开发任务默认使用独立 git worktree。
+- **所有会修改文件的任务（无论改动大小、无论是否立即提交）一律使用独立分支与 git worktree**，严禁在主分支工作区（如 `main` / `master`）直接修改文件。
 - 分支名使用 `<type>/<short-topic>`，类型使用 `feat`、`fix`、`docs`、`refactor`、`test`、`chore` 等常见前缀。
 - 不覆盖用户未提交改动，不 stage 无关文件，不在未读取验证输出前声称测试通过。
 - 每个并行 Worker 独占独立 worktree 和分支，不共享工作区。
 
 ## 1. 开始前检查
 
-运行 `git status --short`，识别当前工作区是否存在未提交改动。若主工作区存在用户改动，不在主工作区继续提交型开发。
+运行 `git status --short` 与 `git branch --show-current`，识别当前工作区是否存在未提交改动以及所处分支。若主工作区存在用户改动，不覆盖或混入无关改动。
 
-确认当前目录是否已经是本任务目标 worktree；无法确认时先停下来向用户说明。若当前目录是任务目标 worktree，也要确认分支、状态和改动归属清楚后再继续。
+确认当前目录是否已经是匹配本任务的独立非主分支 worktree；若当前处于主分支工作区（如 `main` / `master`），一律先创建独立分支与 worktree 再开始修改文件；无法确认时先停下来向用户说明。若当前目录已是本任务目标 worktree，也要确认分支、状态和改动归属清楚后再继续。
 
 ## 2. worktree 规则
 
 按任务阶段区分**任务主 worktree** 与**临时子 worktree**：
 
-- **任务主 worktree（先创建，再写文档）**：需求开始前，基于当前分支先创建面向本任务的唯一主 worktree，用于编写 RFC/设计文档、Phase 1 契约/基线冻结以及最终合入交付，不在主分支工作区直接改文件。
+- **任务主 worktree（先创建，再改文件）**：任何修改文件的任务（含写 RFC、写执行计划、代码实现或文档微调）开始前，先基于当前基线创建面向本任务的唯一主 worktree 与独立分支，用于编写文档、Phase 1 契约/基线冻结以及最终合入交付，**严禁在主分支工作区直接改文件**。
   - **优先编排器托管**：本机使用 Orca 等编排工具时，优先通过编排器创建托管 worktree，遵循编排器隔离目录即可，不必强行迁入 `.worktrees/`。
   - **手动创建兜底**：无编排器时，默认放在 `<repo>/.worktrees/<branch-slug>`，目录名由分支名将 `/` 替换为 `-` 得到（例如 `feat/user-auth` 对应 `.worktrees/feat-user-auth`）。创建前必须运行 `git check-ignore .worktrees/`，确认 `.worktrees/` 已被 `.gitignore` 忽略。
 - **临时子 worktree（并行时再派生，合回后清理）**：仅在 Phase 2 需要多 Agent 并行拆分实现时，基于任务主 worktree 的最新基线派生临时子 worktree；串行合回任务主 worktree 并验证通过后，立即清理已合入的临时子 worktree。
@@ -64,8 +64,8 @@ RFC: docs/rfcs/YYYY-MM-DD-<short-topic>.md   # 或 RFC: N/A
 ### 开始任务
 
 - [ ] 已读取根 `AGENTS.md` 和相关目录规则。
-- [ ] 已运行 `git status --short`。
-- [ ] 已确认当前目录是否为本任务 worktree。
+- [ ] 已运行 `git status --short` 与 `git branch --show-current`。
+- [ ] 已确认处于匹配本任务的独立非主分支 worktree（严禁在主分支工作区直接改文件）。
 - [ ] 手动创建 worktree 时使用了 `.worktrees/<branch-slug>`，并已通过 `git check-ignore .worktrees/` 确认忽略。
 - [ ] 分支名符合 `<type>/<short-topic>`；并行任务使用独立 worktree 和分支。
 

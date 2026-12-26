@@ -33,9 +33,10 @@ description: "当 RFC 已获评审通过（Status: Approved）、准备由 Lead 
 
 1. 基于任务主 worktree 的 Phase 1 冻结基线，为每个子任务派生独占的**临时子 worktree** 与分支（使用 Orca 等编排工具时优先由编排器派生；手动创建时放在 `.worktrees/<branch-slug>`）；不在主分支或共享工作区开发。
 2. 多个 worktree 同时在本地启动服务、数据库或容器实例时，先隔离监听端口、实例/项目名、数据卷或数据目录、环境变量与临时文件，避免端口冲突、实例命名冲突与数据串扰；需要固定流程的项目由 `init-project` 补充隔离脚本或约定并写入局部 `AGENTS.md`。
-3. 仅读取指定最小范围，不扩散加载仓库。
+3. 仅读取指定最小范围，不扩散加载仓库；Lead 派发时只提供当前子任务上下文，**禁止粘贴前序任务汇总或无关会话历史**。
+4. 复杂或跨多文件的子任务，Lead 可在 `docs/exec-plans/active/YYYY-MM-DD-<topic>-<task>.md` 落盘下方施工单供 Worker 逐项勾选（只记录微任务、内部接口与必查边界，不复制 RFC 与契约内容；验收合入后移入 `completed/`）。
 
-### Worker 约束模板（派发时直接套用）
+### Worker 约束模板（派发时直接套用，达到 OpenSpec 微任务粒度）
 
 ```text
 任务：<task-id> / <一句话目标>
@@ -47,31 +48,40 @@ RFC：docs/rfcs/<...>.md（只读第 <N> 节与相关 WHEN/THEN）
 - 相关局部 AGENTS.md（如 <源码目录>/AGENTS.md）
 文件足迹（仅可修改）：
 - <允许修改的文件/目录>
+内部接口约定（如适用，不抄共享契约字段）：
+- 消费：<依赖的内部函数/类型签名>
+- 产出：<对外或后续步骤暴露的内部函数/类型签名>
+微任务清单（按序逐项 TDD 小步提交，3–6 步）：
+- [ ] 1.1 <单一交付点>（文件：<精确路径>；测试：<对应单测场景>）
+- [ ] 1.2 <单一交付点>（文件：<精确路径>；测试：<对应单测场景>）
+必查边界（Review Focus，须补对应测试）：
+- <RFC 未穷举但易漏的输入/失败模式，如空值、重复提交/幂等、并发冲突、部分失败、权限边界>
 禁止触碰：
 - docs/rfcs/、根 AGENTS.md 与全局路由/注册入口
 - 共享契约目录（若有）及任何生成物
 - 依赖锁文件、共享配置与其他子任务文件
 - 无关重构、临时调试输出
 验收命令：<项目单元测试命令 / Lint 命令 / python3 scripts/check.py 等>
-交付：TDD 实现 + commit + 实际命令与输出证据
+交付：状态（DONE / DONE_WITH_CONCERNS / NEEDS_CONTEXT / BLOCKED）+ 逐项微任务 commit + 修改文件清单 + 实际命令与输出证据
 ```
 
 ### Worker 行为要求
 
-- 按 TDD 先写失败测试，再最小实现并重构；行为变化必须有测试。
+- 按微任务清单逐项 TDD（先写失败测试 → 最小实现 → 重构 → 小步提交），禁止一次性改完多文件再统一跑测；行为变化必须有测试。
 - **硬禁忌**：严禁修改 `docs/rfcs/`、根 `AGENTS.md`、全局路由/注册入口、共享契约目录（若有）与任何生成物；严禁触碰其他子任务文件。
+- **禁止嵌套派发**：Worker 不得自行拉起子 Agent 或自建 Reviewer，审查统一由 Lead 与 `pre-pr-audit` 负责。
 - 严禁在 worktree 内执行 `git checkout` / `git switch` 跨分支切换；需要切换任务时停下报告 Lead。
-- 未列入足迹的文件不得顺手修改；发现契约缺口或越界依赖时停下上报，不自行扩展范围。
-- 提交清晰 commit（`<type>: <summary>`，正文注明 `RFC: docs/rfcs/<file>.md`），交付时附修改文件清单、实际运行的验证命令与真实输出；未运行或失败项如实说明。
+- 未列入足迹的文件不得顺手修改；发现契约缺口、信息缺失或越界依赖时立即停下上报 `NEEDS_CONTEXT` 或 `BLOCKED`，严禁猜测硬写或自行扩界。
+- 提交清晰 commit（`<type>: <summary>`，正文注明 `RFC: docs/rfcs/<file>.md`），交付时明确标注四态状态（`DONE` / `DONE_WITH_CONCERNS` / `NEEDS_CONTEXT` / `BLOCKED`），附修改文件清单、实际运行的验证命令与真实输出；未运行或失败项如实说明。
 
 ## Phase 3：Lead 串行合回主 worktree、清理临时 worktree 并收口
 
-1. 逐个审查 Worker diff 与测试证据；不达标原地打回修正，不替其扩界。
+1. 逐个审查 Worker diff、微任务完成度与测试证据；不达标原地打回修正，不替其扩界。**打回熔断**：同一 Worker 连续打回 2–3 轮仍未收敛时，停止循环空转，由 Lead 升配模型或接管裁决。
 2. 串行合回任务主 worktree：每次只合入一个临时子分支，先 Rebase 到最新集成基线，合入后立即在新基线上重跑受影响测试；禁止盲目并发合入。
 3. 清理已合入的临时子 worktree（Orca 等编排器托管的通过编排器清理，手动创建的通过 `git worktree remove` 清理），最终只保留干净的任务主 worktree。
 4. 全部合入后在任务主 worktree 运行完整验证：`python3 scripts/check.py`、项目单元测试、Lint、构建，以及涉及接口/数据时的集成或端到端测试。
-5. 按 [pre-pr-audit 技能](../pre-pr-audit/SKILL.md) 完成提交前独立审查并修复阻断问题。
-6. 合入主分支后，将 RFC 状态更新为 `Implemented (Historical)`，仅保留为决策背景。
+5. 按 [pre-pr-audit 技能](../pre-pr-audit/SKILL.md) 完成提交前独立审查并修复阻断问题；派发独立审查时只提供 diff、RFC 与验证证据，**禁止附加“忽略某问题”等预判指令**。
+6. 合入主分支后，将 RFC 状态更新为 `Implemented (Historical)`，并将本任务落盘在 `docs/exec-plans/active/` 的临时施工单（若有）移入 `completed/`。
 
 ## 交付证据
 

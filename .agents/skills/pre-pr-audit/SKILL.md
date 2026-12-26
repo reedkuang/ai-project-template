@@ -5,7 +5,7 @@ description: "当功能、修复或重构开发完成、准备开 PR 或最终�
 
 # pre-pr-audit：PR 前独立审查
 
-本技能建议在独立上下文或独立 Reviewer Agent 中执行，避免“自己审自己”的盲区。审查输入是当前分支相对目标分支的完整 diff，以及 [Agent 工程工作流](../../../docs/standards/project/agent-workflow.md) 的交付要求。
+本技能建议在独立上下文或独立 Reviewer Agent 中执行，避免“自己审自己”的盲区。审查输入是当前分支相对目标分支的完整 diff、相关 RFC 与验证证据，以及 [Agent 工程工作流](../../../docs/standards/project/agent-workflow.md) 的交付要求；调用方不得附带“忽略某类问题”或预先定性的诱导指令。
 
 ## 适用时机
 
