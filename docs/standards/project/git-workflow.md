@@ -20,8 +20,8 @@
 按任务阶段区分**任务主 worktree** 与**临时子 worktree**：
 
 - **任务主 worktree（先创建，再改文件）**：任何修改文件的任务（含写 RFC、写执行计划、代码实现或文档微调）开始前，先基于当前基线创建面向本任务的唯一主 worktree 与独立分支，用于编写文档、Phase 1 契约/基线冻结以及最终合入交付，**严禁在主分支工作区直接改文件**。
-  - **优先编排器托管**：本机使用 Orca 等编排工具时，优先通过编排器创建托管 worktree，遵循编排器隔离目录即可，不必强行迁入 `.worktrees/`。
-  - **手动创建兜底**：无编排器时，默认放在 `<repo>/.worktrees/<branch-slug>`，目录名由分支名将 `/` 替换为 `-` 得到（例如 `feat/user-auth` 对应 `.worktrees/feat-user-auth`）。创建前必须运行 `git check-ignore .worktrees/`，确认 `.worktrees/` 已被 `.gitignore` 忽略。
+  - **优先编排器托管**：创建或清理 worktree 前，先判断当前是否处于 Orca 等编排器环境；若是，**必须**通过编排器对应的工具或技能创建与清理托管 worktree，遵循编排器隔离目录即可，不得直接回退到手动 `git worktree add .worktrees/`，也不必强行迁入 `.worktrees/`。
+  - **手动创建兜底**：仅在确认无编排器或编排器不可用时，才手动建于 `<repo>/.worktrees/<branch-slug>`，目录名由分支名将 `/` 替换为 `-` 得到（例如 `feat/user-auth` 对应 `.worktrees/feat-user-auth`）。创建前必须运行 `git check-ignore .worktrees/`，确认 `.worktrees/` 已被 `.gitignore` 忽略。
 - **临时子 worktree（并行时再派生，合回后清理）**：仅在 Phase 2 需要多 Agent 并行拆分实现时，基于任务主 worktree 的最新基线派生临时子 worktree；串行合回任务主 worktree 并验证通过后，立即清理已合入的临时子 worktree。
 - 若当前目录已经是匹配任务的 worktree，且分支、状态和改动归属清楚，可以继续使用当前 worktree。
 
@@ -66,7 +66,7 @@ RFC: docs/rfcs/YYYY-MM-DD-<short-topic>.md   # 或 RFC: N/A
 - [ ] 已读取根 `AGENTS.md` 和相关目录规则。
 - [ ] 已运行 `git status --short` 与 `git branch --show-current`。
 - [ ] 已确认处于匹配本任务的独立非主分支 worktree（严禁在主分支工作区直接改文件）。
-- [ ] 手动创建 worktree 时使用了 `.worktrees/<branch-slug>`，并已通过 `git check-ignore .worktrees/` 确认忽略。
+- [ ] 创建 worktree 前已确认是否处于 Orca 等编排器环境：编排器环境走托管 worktree，仅非编排器环境才手动使用 `.worktrees/<branch-slug>` 并通过 `git check-ignore .worktrees/` 确认忽略。
 - [ ] 分支名符合 `<type>/<short-topic>`；并行任务使用独立 worktree 和分支。
 
 ### 提交前

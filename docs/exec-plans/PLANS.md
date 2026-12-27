@@ -4,18 +4,18 @@
 
 ## 计划入口
 
-- 不改变外部行为的多步骤重构或复杂修复：需要计划时放入 `docs/exec-plans/active/`。
-- RFC Phase 2 复杂子任务（跨多文件、或派发给低成本 Worker 需细化防偏移）：Phase 1 契约冻结后由 Lead 按需落盘至 `docs/exec-plans/active/YYYY-MM-DD-<topic>-<task>.md`，只写微任务清单、内部接口约定与必查边界，不复制 RFC 与契约字段。
+- 不改变外部行为的多步骤重构或复杂修复：需要计划时放入 `docs/exec-plans/YYYY-MM-DD-<topic>.md`。
+- RFC Phase 2 复杂子任务（跨多文件、或派发给低成本 Worker 需细化防偏移）：Phase 1 契约冻结后由 Lead 按需落盘至 `docs/exec-plans/YYYY-MM-DD-<topic>-<task>.md`，只写微任务清单、内部接口约定与必查边界，不复制 RFC 与契约字段。
 - 不改变外部行为的小任务：轻量直做，无需独立计划。
 - 同一任务或同一子任务只保留一份当前执行计划和进度事实来源；设计与风险引用对应 RFC 或设计文档，不在多个文件中重复维护。
 
-## 进行中的计划
+## 命名与状态流转
 
-将临时执行计划放在 `docs/exec-plans/active/YYYY-MM-DD-<topic>.md`（RFC 子任务施工单可命名为 `YYYY-MM-DD-<topic>-<task>.md`），写明目标、范围边界、验收标准、微任务粒度的 checkbox 清单、必查边界、验证命令与决策日志。不要把已完成计划长期留在 `active/` 目录中。
+本目录采用扁平结构，不拆分子目录：
 
-## 已完成的计划
-
-将已完成的计划移动到 `docs/exec-plans/completed/`，保留决策历史。任务过程中若发现需要团队评审的契约或行为变化，转回 RFC 流程，并在原计划注明后续入口，只保留一处当前进度。
+- 命名：`docs/exec-plans/YYYY-MM-DD-<topic>.md`（RFC 子任务施工单命名为 `YYYY-MM-DD-<topic>-<task>.md`）。
+- 顶部状态：创建时标注 `Status: Active`，完成后原地更新为 `Status: Completed`（被替代时标为 `Status: Superseded`），保留决策历史且避免搬移目录导致链接失效。
+- 任务过程中若发现需要团队评审的契约或行为变化，转回 RFC 流程，并在原计划注明后续入口，只保留一处当前进度。
 
 ## 与其他文档目录的关系
 
@@ -26,6 +26,7 @@
 
 ## 计划模板
 
+- `Status: Active`（完成后原地改为 `Status: Completed`）
 - 目标、背景与范围边界（关联 RFC 时只写链接，不复制内容）
 - 验收标准
 - 内部接口约定（如适用）：本计划内/步骤间消费与产出的关键内部签名（不抄共享契约字段）

@@ -11,7 +11,7 @@
 | 项目源码与自动化测试 | 细节行为、错误语义与回归保障的唯一真相 | 不反向替代长期工程规范 |
 | `docs/standards/` | 长期工程规范（“应该怎么做”） | 不放设计决策、临时计划或源契约 |
 | `docs/design-docs/` | 架构与流程重大决策的背景记录 | 不替代当前规范或 RFC |
-| `docs/exec-plans/` | 不属于 RFC 的多步骤/跨模块任务临时计划，以及 RFC Phase 2 复杂子任务的临时微任务施工单（`active/`、`completed/`） | 同一任务/子任务只保留一份当前计划；不复制 RFC 或契约字段，不承载长期需求 |
+| `docs/exec-plans/` | 不属于 RFC 的多步骤/跨模块任务临时计划，以及 RFC Phase 2 复杂子任务的临时微任务施工单（扁平目录，顶部标注 `Status: Active` / `Completed`） | 同一任务/子任务只保留一份当前计划；不复制 RFC 或契约字段，不承载长期需求 |
 | `docs/verification/` | 复杂变更或高风险任务的验证报告 | 不作为任务进度清单 |
 
 核心原则：
@@ -37,7 +37,7 @@
 | 任务形态 | 入口 | 产物与说明 |
 | --- | --- | --- |
 | 需要团队评审的新需求或契约变更（公开 API/事件/数据契约、跨模块边界、权限/安全模型、兼容性或重大架构取舍） | `.agents/skills/design-rfc/` + `.agents/skills/parallel-dev/` | 轻量 RFC `docs/rfcs/YYYY-MM-DD-<short-topic>.md`；Lead 主导，Phase 1 契约/基线冻结后并行实现 |
-| 独立多步骤重构或复杂修复（不改变外部行为、无需团队评审） | 轻量计划 | `docs/exec-plans/active/YYYY-MM-DD-<topic>.md`，完成后移入 `completed/` |
+| 独立多步骤重构或复杂修复（不改变外部行为、无需团队评审） | 轻量计划 | `docs/exec-plans/YYYY-MM-DD-<topic>.md`，完成后原地将状态更新为 `Status: Completed` |
 | 不改变外部行为的小任务（文档、拼写、注释、格式、局部内部整理） | 轻量直做（独立分支/worktree） | 不写 RFC 或计划，但仍须在独立分支与 worktree 中执行，最终说明 `RFC: N/A` |
 | Bugfix | `systematic-debugging` | 复现 → 根因 → 回归测试 → 最小修复；若改变预期行为，先转 RFC |
 | PR 前自查 | `.agents/skills/pre-pr-audit/` | 核对变更范围、契约一致性、测试证据、注释漂移与工作区清洁度 |
@@ -51,8 +51,8 @@
 
 - 基于当前分支先创建**任务主 worktree**（有 Orca 等编排工具时优先由编排器创建），在其中通过追问澄清问题、目标与非目标，按 `design-rfc` 产出精简 RFC 并组织团队评审。
 - 评审通过后在任务主 worktree 执行 **Phase 1（串行）**：修改项目共享契约与接口定义（若有），运行项目约定的生成命令并核对生成物差异以冻结契约；无独立共享契约时冻结公共接口与基线提交；在 RFC 中记录冻结提交与验收命令。
-- **Phase 2**：按 `parallel-dev` 将实现切分为文件足迹互不重叠的子任务，基于主 worktree 派生**临时子 worktree** 派发 Worker；派发单须细化到 OpenSpec 粒度的微任务清单与必查边界（复杂子任务可落盘至 `docs/exec-plans/active/`），且禁止粘贴无关历史上下文；共享契约、RFC、全局路由与生成物不交给 Worker。
-- **Phase 3（串行）**：逐个审查并合回任务主 worktree 且 Rebase 重测（同一 Worker 打回超过 2–3 轮未收敛时熔断，升配模型或由 Lead 接管），合入验收后立即清理已合入的临时子 worktree，完成集成验收和无预判的 `pre-pr-audit` 独立审查；合入目标分支后将 RFC 更新为 `Implemented (Historical)`，并将关联临时施工单移入 `completed/`。
+- **Phase 2**：按 `parallel-dev` 将实现切分为文件足迹互不重叠的子任务，基于主 worktree 派生**临时子 worktree** 派发 Worker；派发单须细化到 OpenSpec 粒度的微任务清单与必查边界（复杂子任务可落盘至 `docs/exec-plans/`），且禁止粘贴无关历史上下文；共享契约、RFC、全局路由与生成物不交给 Worker。
+- **Phase 3（串行）**：逐个审查并合回任务主 worktree 且 Rebase 重测（同一 Worker 打回超过 2–3 轮未收敛时熔断，升配模型或由 Lead 接管），合入验收后立即清理已合入的临时子 worktree，完成集成验收和无预判的 `pre-pr-audit` 独立审查；合入目标分支后将 RFC 更新为 `Implemented (Historical)`，并将关联临时施工单状态更新为 `Status: Completed`。
 
 ### Worker
 
@@ -78,7 +78,7 @@
 
 仅按需取用以下 5 项，不强制串联，且不得覆盖本仓库规则、`Approved` RFC、共享契约或安全规则：
 
-- `brainstorming`：方向发散与方案取舍，不产出正式规格；收敛后跳过插件默认的 `docs/superpowers/specs/` 与 `writing-plans` 跳转，直接转入 `design-rfc` 或 `docs/exec-plans/active/`。
+- `brainstorming`：方向发散与方案取舍，不产出正式规格；收敛后跳过插件默认的 `docs/superpowers/specs/` 与 `writing-plans` 跳转，直接转入 `design-rfc` 或 `docs/exec-plans/`。
 - `test-driven-development`：行为变化默认先写失败测试，确认失败原因符合预期，再写最小实现并重构。
 - `systematic-debugging`：bugfix 先复现、定位根因、补回归测试，再最小修复；禁止猜测式修复、只处理表面症状、削弱测试或混入无关重构。
 - `verification-before-completion`：交付前运行受影响检查并读取实际输出，不凭记忆声称通过。
@@ -110,8 +110,8 @@ brainstorming（方向不清时）→ design-rfc 产出 Draft RFC → 团队评�
 ### 独立多步骤任务
 
 ```text
-判断无需 RFC → 在 docs/exec-plans/active/ 记录计划与验收标准
-→ 小步实现并验证 → 完成后移入 completed/ 保留决策背景
+判断无需 RFC → 在 docs/exec-plans/YYYY-MM-DD-<topic>.md 记录计划与验收标准（Status: Active）
+→ 小步实现并验证 → 完成后原地更新为 Status: Completed 保留决策背景
 ```
 
 ### 轻量小任务
