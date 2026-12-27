@@ -81,6 +81,7 @@ RFC_NAME = re.compile(r"^\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*\.md$")
 RFC_STATUS = re.compile(
     r"^Status:\s+(Draft|Approved|Implemented \(Historical\)|Superseded|Rejected)\s*$"
 )
+EXEC_PLAN_STATUS = re.compile(r"^Status:\s+(Active|Completed|Superseded)\s*$")
 RFC_STATUS_LINE = re.compile(r"^\s*Status:")
 ENGLISH_TEMPLATE = re.compile(
     r"^# .* Implementation Plan$|^## File Structure$|^\*\*(Goal|Architecture|Tech Stack):\*\*",
@@ -175,12 +176,20 @@ def _skill_failures(root: Path) -> list[str]:
     return failures
 
 
-def _design_doc_dir_failures(root: Path, rel_dir: str, label: str) -> list[str]:
+def _managed_doc_dir_failures(
+    root: Path,
+    rel_dir: str,
+    label: str,
+    *,
+    ignored_names: set[str],
+    status_pattern: re.Pattern[str],
+    require_template_draft: bool = True,
+) -> list[str]:
     failures: list[str] = []
     target_dir = root / rel_dir
     if target_dir.is_dir():
         for path in sorted(target_dir.glob("*.md")):
-            if path.name in {"README.md", "TEMPLATE.md"}:
+            if path.name in ignored_names:
                 continue
             relative = path.relative_to(root)
             if not RFC_NAME.fullmatch(path.name):
@@ -194,19 +203,44 @@ def _design_doc_dir_failures(root: Path, rel_dir: str, label: str) -> list[str]:
                     f"{label} 必须包含且仅包含一行 Status 声明：{relative}（发现 {len(status_lines)} 行）"
                 )
             for line in status_lines:
-                if not RFC_STATUS.fullmatch(line):
+                if not status_pattern.fullmatch(line):
                     failures.append(f"{label} 含非法 Status 行：{relative} → {line}")
-    template = target_dir / "TEMPLATE.md"
-    if template.is_file():
-        prose = _strip_fenced_code(_read_text(template))
-        if not any(line.strip() == "Status: Draft" for line in prose.splitlines()):
-            failures.append(f"{label} 模板缺少 Status: Draft")
+    if require_template_draft:
+        template = target_dir / "TEMPLATE.md"
+        if template.is_file():
+            prose = _strip_fenced_code(_read_text(template))
+            if not any(line.strip() == "Status: Draft" for line in prose.splitlines()):
+                failures.append(f"{label} 模板缺少 Status: Draft")
     return failures
 
 
 def _rfc_failures(root: Path) -> list[str]:
-    failures = _design_doc_dir_failures(root, "docs/rfcs", "RFC")
-    failures.extend(_design_doc_dir_failures(root, "docs/design-docs", "详细设计文档"))
+    failures = _managed_doc_dir_failures(
+        root,
+        "docs/rfcs",
+        "RFC",
+        ignored_names={"README.md", "TEMPLATE.md"},
+        status_pattern=RFC_STATUS,
+    )
+    failures.extend(
+        _managed_doc_dir_failures(
+            root,
+            "docs/design-docs",
+            "详细设计文档",
+            ignored_names={"README.md", "TEMPLATE.md"},
+            status_pattern=RFC_STATUS,
+        )
+    )
+    failures.extend(
+        _managed_doc_dir_failures(
+            root,
+            "docs/exec-plans",
+            "执行计划",
+            ignored_names={"PLANS.md"},
+            status_pattern=EXEC_PLAN_STATUS,
+            require_template_draft=False,
+        )
+    )
     return failures
 
 
