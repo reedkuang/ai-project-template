@@ -7,7 +7,7 @@
 - 验证报告命名为 `YYYY-MM-DD-<topic>.md`，放在本目录。
 - 小型改动与日常任务的验证结果直接写入交付说明或 PR 描述，无需单独报告。
 - 需要跨任务追溯的迁移、发布、性能、安全或兼容性验证，应保留独立报告。
-- 任务进度与执行计划放 [独立执行计划指南](../exec-plans/PLANS.md)；规则冲突与流程见 [Agent 工程工作流](../standards/project/agent-workflow.md)。
+- 任务进度与执行计划放 [执行计划指南](../exec-plans/PLANS.md)；规则冲突与流程见 [Agent 工程工作流](../standards/project/agent-workflow.md)。
 
 ## 报告建议内容
 

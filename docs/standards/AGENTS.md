@@ -20,7 +20,7 @@
 
 - 不放功能详细设计；单个功能的详细设计放在 [docs/design-docs/README.md](../design-docs/README.md)。
 - 不放概要设计或架构评审文档；整体架构与跨模块决策放在 [docs/rfcs/README.md](../rfcs/README.md)。
-- 不放临时执行计划；不属于 RFC 的多步骤/跨模块任务计划放在 [docs/exec-plans/PLANS.md](../exec-plans/PLANS.md)。
+- 不放执行计划与施工单；设计确认后的主执行计划、子任务施工单以及独立多步骤重构计划统一放在 [docs/exec-plans/PLANS.md](../exec-plans/PLANS.md)。
 - 不放长期产品规格；长期事实源归项目共享契约源（若有）、源码与自动化测试。
 - 不创建尚无确认内容的空白规格或空白标准。
 - 不放接口定义、Schema 或数据库迁移等契约源文件；契约源文件放在项目约定的共享契约目录（由 `init-project` 落地）。

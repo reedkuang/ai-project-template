@@ -31,7 +31,7 @@
 
 ## 4. 多 Agent 并行纪律
 
-- 每个并行 Worker 独占基于任务主 worktree 派生的**临时子 worktree** 和分支；文件足迹与禁止触碰范围由 Lead 在 RFC 或任务中明确划定。
+- 每个并行 Worker 独占基于任务主 worktree 派生的**临时子 worktree** 和分支；文件足迹与禁止触碰范围由 Lead 在 `docs/exec-plans/` 主执行计划（及按需子施工单）中明确划定。
 - **严禁在工作区内执行 `git checkout` / `git switch` 跨分支切换**；切换任务请使用对应 worktree，避免污染其他并行工作。
 - 合入采用**串行合入 + Rebase 重测**：每次只将一个临时子分支合回任务主 worktree，合入后在新基线上重跑受影响检查；禁止盲目并发合入。
 - 临时子分支合回任务主 worktree 并验收通过后，**立即清理该临时子 worktree**（Orca 托管的通过 Orca 清理，手动创建的通过 `git worktree remove` 清理），最后只保留干净的任务主 worktree 用于 PR 与合入目标分支。
