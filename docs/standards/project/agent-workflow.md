@@ -1,23 +1,23 @@
 # Agent 工程工作流：轻量 Spec-First 与 Lead-Worker 并行
 
-本文档定义本仓库工程任务的精简执行规范：单一事实源、规则优先级、任务分流、Lead 与 Worker 双轨职责、内置技能、精选执行纪律、复利沉淀与交付前检查。RFC 格式与状态流转见 [轻量 RFC 规范](../../rfcs/README.md)。
+本文档定义本仓库工程任务的精简执行规范：单一事实源、规则优先级、任务分流、Lead 与 Worker 双轨职责、内置技能、精选执行纪律、复利沉淀与交付前检查。概要设计与详细设计格式与状态流转分别见 [概要设计 RFC 规范](../../rfcs/README.md) 与 [功能详细设计规范](../../design-docs/README.md)。
 
 ## 核心原则与单一事实源（SSOT）
 
 | 载体 | 职责 | 边界 |
 | --- | --- | --- |
-| `docs/rfcs/` | 评审前对齐决策、验收边界与并行文件足迹；合入后标为 `Implemented (Historical)` | 禁止抄写字段清单、表结构 SQL 或函数级实现步骤；历史 RFC 不作为“未同步”依据 |
+| `docs/rfcs/` | **概要设计 / 整体架构**：对齐系统级架构、模块边界、核心技术选型、公开契约方向与并行切片；合入后标为 `Implemented (Historical)` | 禁止抄写完整字段清单、表结构 SQL 或函数级实现步骤；历史 RFC 不作为“未同步”依据 |
+| `docs/design-docs/` | **功能详细设计**：对齐单个具体功能的业务/交互流程、内部模块设计、边界条件与 `WHEN/THEN` 验收标准；合入后标为 `Implemented (Historical)` | 禁止抄写完整共享契约 DDL/IDL；历史详细设计不作为“未同步”依据，不承载整体架构决策 |
 | 项目共享契约目录（若有） | 公开接口、Schema、事件契约、数据模型与迁移的唯一真相；具体路径由 `init-project` 落地 | 不承载业务行为叙述 |
 | 项目源码与自动化测试 | 细节行为、错误语义与回归保障的唯一真相 | 不反向替代长期工程规范 |
-| `docs/standards/` | 长期工程规范（“应该怎么做”） | 不放设计决策、临时计划或源契约 |
-| `docs/design-docs/` | 架构与流程重大决策的背景记录 | 不替代当前规范或 RFC |
-| `docs/exec-plans/` | 不属于 RFC 的多步骤/跨模块任务临时计划，以及 RFC Phase 2 复杂子任务的临时微任务施工单（扁平目录，顶部标注 `Status: Active` / `Completed`） | 同一任务/子任务只保留一份当前计划；不复制 RFC 或契约字段，不承载长期需求 |
+| `docs/standards/` | 长期工程规范（“应该怎么做”） | 不放概要/详细设计、临时计划或源契约 |
+| `docs/exec-plans/` | 不属于设计文档的多步骤/跨模块任务临时计划，以及 Phase 2 复杂子任务的临时微任务施工单（扁平目录，顶部标注 `Status: Active` / `Completed`） | 同一任务/子任务只保留一份当前计划；不复制 RFC、详设或契约字段，不承载长期需求 |
 | `docs/verification/` | 复杂变更或高风险任务的验证报告 | 不作为任务进度清单 |
 
 核心原则：
 
-- **团队评审前**：RFC 对齐“做什么、验收边界、如何并行”，不追求记录所有实现细节。
-- **合入后**：RFC 变为历史背景；行为是否正确以当前共享契约源（若有）、项目源码与自动化测试为准。**不要拿历史 RFC 细节与后续演进代码挑“未同步”毛病。**
+- **开工前分层对齐**：整体架构与跨模块方向用 `docs/rfcs/`（概要设计），单个具体功能用 `docs/design-docs/`（详细设计），不把所有设计一股脑倒进同一目录。
+- **合入后归档防失步**：RFC 与功能详细设计合入后均更新为 `Implemented (Historical)`；行为是否正确以当前共享契约源（若有）、项目源码与自动化测试为准。**不要拿历史 RFC 或历史详细设计与后续演进代码挑“未同步”毛病。**
 - **单一事实源**：同一事实只在一处维护；跨文档只引用，不复制。
 
 ## 规则优先级
@@ -26,38 +26,39 @@
 
 1. 用户当前任务中的明确指令
 2. 根目录 [AGENTS.md](../../../AGENTS.md)
-3. 当前 `Approved` RFC 与项目共享契约（若有）
+3. 当前 `Approved` 概要 RFC / 功能详细设计与项目共享契约（若有）
 4. 本文档、[Git 工作流](git-workflow.md)、[通用工程红线](engineering-principles.md)及其他项目级标准
 5. 现有实现
 
-历史 RFC、`Superseded`/`Rejected` 文档和过期注释不参与冲突裁决；发现实现与 `Approved` RFC 或契约冲突时，先说明不确定点并修正，不直接以旧代码为准。
+历史 RFC、历史详细设计、`Superseded`/`Rejected` 文档和过期注释不参与冲突裁决；发现实现与 `Approved` 设计文档或契约冲突时，先说明不确定点并修正，不直接以旧代码为准。
 
 ## 任务分流
 
 | 任务形态 | 入口 | 产物与说明 |
 | --- | --- | --- |
-| 需要团队评审的新需求或契约变更（公开 API/事件/数据契约、跨模块边界、权限/安全模型、兼容性或重大架构取舍） | `.agents/skills/design-rfc/` + `.agents/skills/parallel-dev/` | 轻量 RFC `docs/rfcs/YYYY-MM-DD-<short-topic>.md`；Lead 主导，Phase 1 契约/基线冻结后并行实现 |
-| 独立多步骤重构或复杂修复（不改变外部行为、无需团队评审） | 轻量计划 | `docs/exec-plans/YYYY-MM-DD-<topic>.md`，完成后原地将状态更新为 `Status: Completed` |
-| 不改变外部行为的小任务（文档、拼写、注释、格式、局部内部整理） | 轻量直做（独立分支/worktree） | 不写 RFC 或计划，但仍须在独立分支与 worktree 中执行，最终说明 `RFC: N/A` |
-| Bugfix | `systematic-debugging` | 复现 → 根因 → 回归测试 → 最小修复；若改变预期行为，先转 RFC |
+| 整体架构、技术选型、跨模块边界、公开契约/协议方向、权限/安全/兼容性模型或重大迁移（概要设计） | `.agents/skills/design-rfc/` + `.agents/skills/parallel-dev/` | 概要 RFC `docs/rfcs/YYYY-MM-DD-<short-topic>.md`（无论单人还是团队协作均走此入口）；Lead 主导，Phase 1 契约/基线冻结后并行实现 |
+| 单个具体功能的详细设计（不改变整体架构） | [功能详细设计规范](../../design-docs/README.md) + `.agents/skills/parallel-dev/`（如需并行） | 功能详细设计 `docs/design-docs/YYYY-MM-DD-<short-topic>.md`；对齐流程、边界与 `WHEN/THEN` 验收，合入后标为 `Implemented (Historical)` |
+| 独立多步骤重构或复杂修复（不改变外部行为） | 轻量计划 | `docs/exec-plans/YYYY-MM-DD-<topic>.md`，完成后原地将状态更新为 `Status: Completed` |
+| 不改变外部行为的小任务（文档、拼写、注释、格式、局部内部整理） | 轻量直做（独立分支/worktree） | 不写 RFC、详设或计划，但仍须在独立分支与 worktree 中执行，最终说明 `RFC: N/A` |
+| Bugfix | `systematic-debugging` | 复现 → 根因 → 回归测试 → 最小修复；若改变架构/契约转 `docs/rfcs/`，若改变单功能预期行为补 `docs/design-docs/` |
 | PR 前自查 | `.agents/skills/pre-pr-audit/` | 核对变更范围、契约一致性、测试证据、注释漂移与工作区清洁度 |
 | 收到 PR 评审意见 | `receiving-code-review` | 先核对代码事实再改，拒绝盲目顺从，有疑先澄清再逐条修复验证 |
 
-方向尚不稳定时可用 Superpowers `brainstorming` 发散与取舍，收敛后跳过插件默认的 `docs/superpowers/specs/` 与 `writing-plans` 跳转；结论按上表落入 RFC、`docs/exec-plans/`、`docs/design-docs/` 或 `docs/standards/`，不得创建 `docs/superpowers/specs/*`。
+方向尚不稳定时可用 Superpowers `brainstorming` 发散与取舍，收敛后跳过插件默认的 `docs/superpowers/specs/` 与 `writing-plans` 跳转；**必须按粒度二选一落盘**：整体架构/概要设计落 `docs/rfcs/`，单个功能详细设计落 `docs/design-docs/`（不涉及行为变化的多步骤计划落 `docs/exec-plans/`，长期规范落 `docs/standards/`），不得创建 `docs/superpowers/specs/*`。
 
 ## Lead 与 Worker 双轨职责
 
 ### Lead
 
-- 基于当前分支先创建**任务主 worktree**（有 Orca 等编排工具时优先由编排器创建），在其中通过追问澄清问题、目标与非目标，按 `design-rfc` 产出精简 RFC 并组织团队评审。
-- 评审通过后在任务主 worktree 执行 **Phase 1（串行）**：修改项目共享契约与接口定义（若有），运行项目约定的生成命令并核对生成物差异以冻结契约；无独立共享契约时冻结公共接口与基线提交；在 RFC 中记录冻结提交与验收命令。
-- **Phase 2**：按 `parallel-dev` 将实现切分为文件足迹互不重叠的子任务，基于主 worktree 派生**临时子 worktree** 派发 Worker；派发单须细化到 OpenSpec 粒度的微任务清单与必查边界（复杂子任务可落盘至 `docs/exec-plans/`），且禁止粘贴无关历史上下文；共享契约、RFC、全局路由与生成物不交给 Worker。
-- **Phase 3（串行）**：逐个审查并合回任务主 worktree 且 Rebase 重测（同一 Worker 打回超过 2–3 轮未收敛时熔断，升配模型或由 Lead 接管），合入验收后立即清理已合入的临时子 worktree，完成集成验收和无预判的 `pre-pr-audit` 独立审查；合入目标分支后将 RFC 更新为 `Implemented (Historical)`，并将关联临时施工单状态更新为 `Status: Completed`。
+- 基于当前分支先创建**任务主 worktree**（有 Orca 等编排工具时优先由编排器创建），在其中通过追问澄清问题、目标与非目标：涉及整体架构/跨模块时按 `design-rfc` 产出概要 RFC（`docs/rfcs/`），单个具体功能按 [功能详细设计模板](../../design-docs/TEMPLATE.md) 产出功能详细设计（`docs/design-docs/`）并确认。
+- 确认通过（`Status: Approved`）后在任务主 worktree 执行 **Phase 1（串行）**：修改项目共享契约与接口定义（若有），运行项目约定的生成命令并核对生成物差异以冻结契约；无独立共享契约时冻结公共接口与基线提交；在 RFC 或详细设计文档中记录冻结提交与验收命令。
+- **Phase 2**：按 `parallel-dev` 将实现切分为文件足迹互不重叠的子任务，基于主 worktree 派生**临时子 worktree** 派发 Worker；派发单须细化到 OpenSpec 粒度的微任务清单与必查边界（复杂子任务可落盘至 `docs/exec-plans/`），且禁止粘贴无关历史上下文；共享契约、`docs/rfcs/`、`docs/design-docs/`、全局路由与生成物不交给 Worker。
+- **Phase 3（串行）**：逐个审查并合回任务主 worktree 且 Rebase 重测（同一 Worker 打回超过 2–3 轮未收敛时熔断，升配模型或由 Lead 接管），合入验收后立即清理已合入的临时子 worktree，完成集成验收和无预判的 `pre-pr-audit` 独立审查；合入目标分支后将对应的 RFC 或功能详细设计状态更新为 `Implemented (Historical)`，并将关联临时施工单状态更新为 `Status: Completed`。
 
 ### Worker
 
-- 仅读取指定 RFC 片段、已冻结契约和相关局部 `AGENTS.md`，不扩散读取与改动范围。
-- 严格限于子任务允许的文件足迹；不修改 RFC、根 `AGENTS.md`、全局路由、共享契约与生成物，也不触碰其他子任务文件；**禁止自行嵌套派发子 Agent 或自建 Reviewer**。
+- 仅读取指定 RFC/详细设计片段、已冻结契约和相关局部 `AGENTS.md`，不扩散读取与改动范围。
+- 严格限于子任务允许的文件足迹；不修改 `docs/rfcs/`、`docs/design-docs/`、根 `AGENTS.md`、全局路由、共享契约与生成物，也不触碰其他子任务文件；**禁止自行嵌套派发子 Agent 或自建 Reviewer**。
 - 按微任务清单逐项 TDD 编写代码与测试并小步提交，禁止一次改完多文件再统一跑测。
 - 交付时显式标明四态状态（`DONE` / `DONE_WITH_CONCERNS` / `NEEDS_CONTEXT` / `BLOCKED`），给出修改文件清单、实际运行的验证命令与输出、未完成项与风险；缺上下文或遇契约缺口立即停下上报，严禁猜测硬写。
 
@@ -70,15 +71,15 @@
 | 技能 | 职责 |
 | --- | --- |
 | `.agents/skills/init-project/` | 新项目首次落地技术栈：追问确认源码与契约布局、验证命令、CI 与局部 `AGENTS.md`；可按需移除 |
-| `.agents/skills/design-rfc/` | 引导 Lead 追问需求、明确非目标，生成符合 [RFC 模板](../../rfcs/TEMPLATE.md) 的轻量 RFC，防止抄写字段清单与实现步骤 |
-| `.agents/skills/parallel-dev/` | 指导 Lead 完成 Phase 1 契约/基线冻结与 Phase 2 无重叠文件足迹切分，约束 Worker 读取范围、修改边界与交付证据 |
-| `.agents/skills/pre-pr-audit/` | PR 前检查变更范围、契约与生成物一致性、测试证据、过时注释、历史 RFC 误判与工作区清洁度 |
+| `.agents/skills/design-rfc/` | 引导 Lead 追问架构边界与非目标，生成符合 [RFC 模板](../../rfcs/TEMPLATE.md) 的概要设计 RFC，防止抄写字段清单与实现步骤 |
+| `.agents/skills/parallel-dev/` | 指导 Lead 基于 `Approved` RFC 或功能详细设计完成 Phase 1 契约/基线冻结与 Phase 2 无重叠文件足迹切分，约束 Worker 读取范围、修改边界与交付证据 |
+| `.agents/skills/pre-pr-audit/` | PR 前检查变更范围、契约与生成物一致性、测试证据、过时注释、历史 RFC/详设误判与工作区清洁度 |
 
 ## Superpowers 精选纪律
 
 仅按需取用以下 5 项，不强制串联，且不得覆盖本仓库规则、`Approved` RFC、共享契约或安全规则：
 
-- `brainstorming`：方向发散与方案取舍，不产出正式规格；收敛后跳过插件默认的 `docs/superpowers/specs/` 与 `writing-plans` 跳转，直接转入 `design-rfc` 或 `docs/exec-plans/`。
+- `brainstorming`：方向发散与方案取舍，不产出正式规格；收敛后跳过插件默认的 `docs/superpowers/specs/` 与 `writing-plans` 跳转，按粒度落盘：**整体架构/概要设计转 `design-rfc`（`docs/rfcs/`），单功能详细设计落 `docs/design-docs/`**，纯内部多步骤计划落 `docs/exec-plans/`。
 - `test-driven-development`：行为变化默认先写失败测试，确认失败原因符合预期，再写最小实现并重构。
 - `systematic-debugging`：bugfix 先复现、定位根因、补回归测试，再最小修复；禁止猜测式修复、只处理表面症状、削弱测试或混入无关重构。
 - `verification-before-completion`：交付前运行受影响检查并读取实际输出，不凭记忆声称通过。
@@ -98,13 +99,15 @@
 
 ## 典型执行路径
 
-### 需要 RFC 的并行变更
+### 概要设计（架构级）或功能详细设计的并行变更
 
 ```text
-brainstorming（方向不清时）→ design-rfc 产出 Draft RFC → 团队评审 Approved
+brainstorming（方向不清时）
+→ 整体架构/跨模块：design-rfc 产出 Draft RFC（docs/rfcs/）→ Approved
+→ 单功能详细设计：按模板产出 Draft 详设（docs/design-docs/）→ Approved
 → Lead Phase 1：修改共享契约/接口定义（若有）+ 运行项目生成命令（若适用）冻结契约/基线
 → Lead Phase 2：parallel-dev 派发 Worker（独立 worktree、无重叠文件足迹）
-→ 串行合入 + Rebase 重测 + 集成验收 → pre-pr-audit → RFC 标为 Implemented (Historical)
+→ 串行合入 + Rebase 重测 + 集成验收 → pre-pr-audit → 文档标为 Implemented (Historical)
 ```
 
 ### 独立多步骤任务
@@ -125,7 +128,7 @@ brainstorming（方向不清时）→ design-rfc 产出 Draft RFC → 团队评�
 最终回复前必须确认：
 
 - [ ] 已运行 `git status --short` 与 `git diff`，改动仅属于本任务，未覆盖他人未提交改动。
-- [ ] 已说明 RFC 适用性：`RFC: docs/rfcs/<file>.md` 或 `RFC: N/A`。
+- [ ] 已说明设计文档适用性：`RFC: docs/rfcs/<file>.md` 或 `RFC: N/A`（若关联功能详细设计，一并注明 `Design: docs/design-docs/<file>.md`）。
 - [ ] 行为变化有新增或更新的测试；受影响的 `<项目单元测试命令>`、`<项目 Lint 命令>` 或集成检查已运行并读取输出。
 - [ ] 共享契约源与生成物一致；修改契约后已运行项目约定的生成命令且无意外漂移（无生成步骤则注明不适用）。
 - [ ] 新增或修改代码无复述实现的废话注释；邻近受影响的过时注释已更新或删除，无注释掉的死代码。

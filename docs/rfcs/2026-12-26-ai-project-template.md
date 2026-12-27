@@ -1,7 +1,7 @@
-# 设计背景：语言无关的 AI 协作项目模板
+# RFC：语言无关的 AI 协作项目模板整体架构
 
-日期：2026-12-26  
-状态：已确认
+Status: Implemented (Historical)
+Date: 2026-12-26
 
 ## 背景
 
@@ -58,4 +58,4 @@
 ## 后续演进
 
 - 新项目初始化：通过 `.agents/skills/init-project/` 落地技术栈，并按需移除该技能。
-- 本模板自身的设计原则、目录说明与验证方式见 [README.md](../../README.md)、[轻量 RFC 规范](../rfcs/README.md) 与 [Agent 工程工作流](../standards/project/agent-workflow.md)。
+- 本模板自身的设计原则、目录说明与验证方式见 [README.md](../../README.md)、[概要设计 RFC 规范](README.md) 与 [Agent 工程工作流](../standards/project/agent-workflow.md)。

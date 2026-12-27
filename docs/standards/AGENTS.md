@@ -18,8 +18,8 @@
 
 ## 禁止放置
 
-- 不放设计决策记录；设计文档放在 `docs/design-docs/`。
-- 不放评审文档；需要团队评审的需求与验收对齐放 [docs/rfcs/README.md](../rfcs/README.md)。
+- 不放功能详细设计；单个功能的详细设计放在 [docs/design-docs/README.md](../design-docs/README.md)。
+- 不放概要设计或架构评审文档；整体架构与跨模块决策放在 [docs/rfcs/README.md](../rfcs/README.md)。
 - 不放临时执行计划；不属于 RFC 的多步骤/跨模块任务计划放在 [docs/exec-plans/PLANS.md](../exec-plans/PLANS.md)。
 - 不放长期产品规格；长期事实源归项目共享契约源（若有）、源码与自动化测试。
 - 不创建尚无确认内容的空白规格或空白标准。

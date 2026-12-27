@@ -14,14 +14,16 @@
 - [Agent 工程工作流](standards/project/agent-workflow.md)
 - [Git 工作流](standards/project/git-workflow.md)
 - [通用工程红线](standards/project/engineering-principles.md)
-- [轻量 RFC 规范](rfcs/README.md)
-- [RFC 模板](rfcs/TEMPLATE.md)
+- [概要设计 RFC 规范](rfcs/README.md)
+- [概要设计 RFC 模板](rfcs/TEMPLATE.md)
+- [功能详细设计规范](design-docs/README.md)
+- [功能详细设计模板](design-docs/TEMPLATE.md)
 - [独立执行计划指南](exec-plans/PLANS.md)
 - [验证报告说明](verification/README.md)
 
 ## 背景与历史
 
-- [模板设计背景](design-docs/2026-12-26-ai-project-template.md)
+- [模板整体架构 RFC](rfcs/2026-12-26-ai-project-template.md)
 
 ## 项目级技能
 

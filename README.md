@@ -2,7 +2,7 @@
 
 一个语言无关的 AI 协作项目起点模板：把经过验证的入口路由、轻量 Spec-First RFC、Lead-Worker 并行协作、执行计划、复利沉淀与机械护栏，抽离为不绑定任何语言、框架或编排工具的最小通用骨架。
 
-模板定位与取舍见 [模板设计背景](docs/design-docs/2026-12-26-ai-project-template.md)。
+模板定位与取舍见 [模板整体架构 RFC](docs/rfcs/2026-12-26-ai-project-template.md)。
 
 ## 适用方式
 
@@ -19,8 +19,10 @@
 | [AGENTS.md](AGENTS.md) | 智能体唯一的全局规则与启动路由卡 |
 | [CLAUDE.md](CLAUDE.md) | Claude Code 极简转发入口 |
 | [docs/agent-index.md](docs/agent-index.md) | 备用专题索引 |
-| [docs/rfcs/README.md](docs/rfcs/README.md) | 轻量 RFC 规范、状态流转与 SSOT 防失步铁律 |
-| [docs/rfcs/TEMPLATE.md](docs/rfcs/TEMPLATE.md) | 1 页纸 RFC 模板 |
+| [docs/rfcs/README.md](docs/rfcs/README.md) | 概要设计 RFC 规范（整体架构）、状态流转与 SSOT 防失步铁律 |
+| [docs/rfcs/TEMPLATE.md](docs/rfcs/TEMPLATE.md) | 1 页纸概要设计 RFC 模板 |
+| [docs/design-docs/README.md](docs/design-docs/README.md) | 功能详细设计规范、与 RFC 边界及状态流转 |
+| [docs/design-docs/TEMPLATE.md](docs/design-docs/TEMPLATE.md) | 功能详细设计模板 |
 | [docs/standards/AGENTS.md](docs/standards/AGENTS.md) | 标准规范目录维护指南 |
 | [docs/standards/project/_INDEX.md](docs/standards/project/_INDEX.md) | 项目级规范索引 |
 | [docs/standards/project/agent-workflow.md](docs/standards/project/agent-workflow.md) | 通用 Agent 工程工作流 |
@@ -28,7 +30,7 @@
 | [docs/standards/project/engineering-principles.md](docs/standards/project/engineering-principles.md) | 跨语言工程红线（注释、安全、测试、错误处理、依赖） |
 | [docs/exec-plans/PLANS.md](docs/exec-plans/PLANS.md) | 独立执行计划指南 |
 | [docs/verification/README.md](docs/verification/README.md) | 验证报告目录说明 |
-| [docs/design-docs/2026-12-26-ai-project-template.md](docs/design-docs/2026-12-26-ai-project-template.md) | 本模板的设计背景与方案取舍 |
+| [docs/rfcs/2026-12-26-ai-project-template.md](docs/rfcs/2026-12-26-ai-project-template.md) | 本模板的整体架构 RFC 与方案取舍 |
 | `scripts/check.py` | 语言无关机械护栏：入口、RFC、技能 frontmatter、Markdown 链接与来源残留 |
 | `scripts/check_test.py` | 检查脚本的标准库单元测试 |
 | `.agents/skills/` | 项目级技能目录：`init-project`、`design-rfc`、`parallel-dev`、`pre-pr-audit` |
@@ -57,7 +59,7 @@ python3 -m unittest discover -s scripts -p '*_test.py' -v
 
 ## 核心约定
 
-- 轻量 Spec-First：评审前用 RFC 对齐决策、验收边界与并行文件足迹；合入后标为 `Implemented (Historical)`，仅作决策背景。
+- 两层轻量设计：整体架构/概要设计走 `docs/rfcs/`，单个功能详细设计走 `docs/design-docs/`；合入后均标为 `Implemented (Historical)`，仅作决策背景。
 - Lead-Worker 双轨：Lead 负责规划、冻结契约与集成验收，Worker 在无重叠文件足迹内并行实现。
-- 单一事实源：历史 RFC 不与演进中的代码挑“未同步”毛病；行为正确性以当前契约源、代码与自动化测试为准。
+- 单一事实源：历史 RFC 与历史详细设计不与演进中的代码挑“未同步”毛病；行为正确性以当前契约源、代码与自动化测试为准。
 - 完整规则从 [AGENTS.md](AGENTS.md) 进入；备用目录见 [docs/agent-index.md](docs/agent-index.md)。
