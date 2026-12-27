@@ -1,6 +1,6 @@
 # 执行计划
 
-本目录保存临时执行计划：既承接不属于轻量 RFC 的多步骤或跨模块任务，也承接 RFC Phase 2 中跨多文件或高复杂度的子任务施工单。先按 [Agent 工程工作流](../standards/project/agent-workflow.md) 判断是否需要 RFC；需要团队评审的新需求或契约变更走 [轻量 RFC 规范](../rfcs/README.md)，不在本目录另建平行规格或复制契约内容。
+本目录保存临时执行计划：既承接不属于概要 RFC 或功能详细设计的多步骤/跨模块任务，也承接 Phase 2 中跨多文件或高复杂度的子任务施工单。先按 [Agent 工程工作流](../standards/project/agent-workflow.md) 判断文档归属：整体架构变更走 [概要设计 RFC 规范](../rfcs/README.md)，单功能详细设计走 [功能详细设计规范](../design-docs/README.md)，不在本目录另建平行规格或复制契约内容。
 
 ## 计划入口
 
@@ -19,8 +19,8 @@
 
 ## 与其他文档目录的关系
 
-- `docs/rfcs/`：团队评审与验收对齐文档；合入后标为 `Implemented (Historical)`。
-- `docs/design-docs/`：架构与流程长期决策背景。
+- `docs/rfcs/`：概要设计 / 整体架构决策文档；合入后标为 `Implemented (Historical)`。
+- `docs/design-docs/`：单个具体功能的详细设计文档；合入后标为 `Implemented (Historical)`。
 - `docs/verification/`：复杂变更或高风险任务的验证报告，不作为任务进度清单；说明见 [验证报告目录说明](../verification/README.md)。
 - 禁止创建或保留 `docs/superpowers/plans/` 等平行计划目录（由 `scripts/check.py` 机械拦截）。
 

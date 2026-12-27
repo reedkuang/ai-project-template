@@ -17,6 +17,8 @@ REQUIRED = [
     "docs/agent-index.md",
     "docs/rfcs/README.md",
     "docs/rfcs/TEMPLATE.md",
+    "docs/design-docs/README.md",
+    "docs/design-docs/TEMPLATE.md",
     "docs/standards/AGENTS.md",
     "docs/standards/project/_INDEX.md",
     "docs/standards/project/agent-workflow.md",
@@ -173,32 +175,38 @@ def _skill_failures(root: Path) -> list[str]:
     return failures
 
 
-def _rfc_failures(root: Path) -> list[str]:
+def _design_doc_dir_failures(root: Path, rel_dir: str, label: str) -> list[str]:
     failures: list[str] = []
-    rfcs_dir = root / "docs/rfcs"
-    if rfcs_dir.is_dir():
-        for path in sorted(rfcs_dir.glob("*.md")):
+    target_dir = root / rel_dir
+    if target_dir.is_dir():
+        for path in sorted(target_dir.glob("*.md")):
             if path.name in {"README.md", "TEMPLATE.md"}:
                 continue
             relative = path.relative_to(root)
             if not RFC_NAME.fullmatch(path.name):
-                failures.append(f"RFC 文件名不符合 YYYY-MM-DD-<short-topic>.md：{relative}")
+                failures.append(f"{label} 文件名不符合 YYYY-MM-DD-<short-topic>.md：{relative}")
             prose = _strip_fenced_code(_read_text(path))
             status_lines = [
                 line.strip() for line in prose.splitlines() if RFC_STATUS_LINE.match(line)
             ]
             if len(status_lines) != 1:
                 failures.append(
-                    f"RFC 必须包含且仅包含一行 Status 声明：{relative}（发现 {len(status_lines)} 行）"
+                    f"{label} 必须包含且仅包含一行 Status 声明：{relative}（发现 {len(status_lines)} 行）"
                 )
             for line in status_lines:
                 if not RFC_STATUS.fullmatch(line):
-                    failures.append(f"RFC 含非法 Status 行：{relative} → {line}")
-    template = root / "docs/rfcs/TEMPLATE.md"
+                    failures.append(f"{label} 含非法 Status 行：{relative} → {line}")
+    template = target_dir / "TEMPLATE.md"
     if template.is_file():
         prose = _strip_fenced_code(_read_text(template))
         if not any(line.strip() == "Status: Draft" for line in prose.splitlines()):
-            failures.append("RFC 模板缺少 Status: Draft")
+            failures.append(f"{label} 模板缺少 Status: Draft")
+    return failures
+
+
+def _rfc_failures(root: Path) -> list[str]:
+    failures = _design_doc_dir_failures(root, "docs/rfcs", "RFC")
+    failures.extend(_design_doc_dir_failures(root, "docs/design-docs", "详细设计文档"))
     return failures
 
 

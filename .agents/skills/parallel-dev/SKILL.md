@@ -1,11 +1,11 @@
 ---
 name: parallel-dev
-description: "当 RFC 已获评审通过（Status: Approved）、准备由 Lead 组织多 Agent 或分阶段子任务并行开发时使用；编排器中立，先串行冻结共享契约或公共接口基线，再按无重叠文件足迹派发隔离 Worker，最后串行合入并 Rebase 重测收口。"
+description: "当概要 RFC（docs/rfcs/）或功能详细设计（docs/design-docs/）已获确认（Status: Approved）、准备由 Lead 组织多 Agent 或分阶段子任务并行开发时使用；编排器中立，先串行冻结共享契约或公共接口基线，再按无重叠文件足迹派发隔离 Worker，最后串行合入并 Rebase 重测收口。"
 ---
 
 # parallel-dev：Lead-Worker 并行开发协议
 
-本技能配合 [Agent 工程工作流](../../../docs/standards/project/agent-workflow.md) 与 [轻量 RFC 规范](../../../docs/rfcs/README.md) 使用，适用于 Orca 编排、Claude Code subagents、Codex 多 worktree 或人工分阶段执行等任意编排方式，不绑死单一工具命令。前提：RFC 状态已是 `Approved`。
+本技能配合 [Agent 工程工作流](../../../docs/standards/project/agent-workflow.md)、[概要设计 RFC 规范](../../../docs/rfcs/README.md) 与 [功能详细设计规范](../../../docs/design-docs/README.md) 使用，适用于 Orca 编排、Claude Code subagents、Codex 多 worktree 或人工分阶段执行等任意编排方式，不绑死单一工具命令。前提：对应的概要 RFC 或功能详细设计状态已是 `Approved`。
 
 ## 角色与入口
 
@@ -25,7 +25,7 @@ description: "当 RFC 已获评审通过（Status: Approved）、准备由 Lead 
 
 - 契约/基线未冻结前，严禁启动依赖该契约的并行 Worker。
 - 两个任务涉及重叠文件（如依赖锁文件、全局路由/注册入口、公共接口定义、共享配置或构建入口）时，强制串行或指定唯一归属，不得并行。
-- RFC 仍为 `Draft` 或未获评审通过时，不进入 Phase 2。
+- 设计文档仍为 `Draft` 或未获确认时，不进入 Phase 2。
 
 ## Phase 2：Worker 在临时子 worktree 并行隔离实现
 
@@ -41,9 +41,9 @@ description: "当 RFC 已获评审通过（Status: Approved）、准备由 Lead 
 ```text
 任务：<task-id> / <一句话目标>
 基线：<Phase 1 冻结 commit SHA>
-RFC：docs/rfcs/<...>.md（只读第 <N> 节与相关 WHEN/THEN）
+设计文档：docs/rfcs/<...>.md 或 docs/design-docs/<...>.md（只读第 <N> 节与相关 WHEN/THEN）
 只读清单：
-- RFC 指定片段
+- 指定设计文档片段
 - 冻结后的相关契约/接口文件（<共享契约目录或公共接口路径>，只读）
 - 相关局部 AGENTS.md（如 <源码目录>/AGENTS.md）
 文件足迹（仅可修改）：
@@ -57,7 +57,7 @@ RFC：docs/rfcs/<...>.md（只读第 <N> 节与相关 WHEN/THEN）
 必查边界（Review Focus，须补对应测试）：
 - <RFC 未穷举但易漏的输入/失败模式，如空值、重复提交/幂等、并发冲突、部分失败、权限边界>
 禁止触碰：
-- docs/rfcs/、根 AGENTS.md 与全局路由/注册入口
+- docs/rfcs/、docs/design-docs/、根 AGENTS.md 与全局路由/注册入口
 - 共享契约目录（若有）及任何生成物
 - 依赖锁文件、共享配置与其他子任务文件
 - 无关重构、临时调试输出
@@ -68,7 +68,7 @@ RFC：docs/rfcs/<...>.md（只读第 <N> 节与相关 WHEN/THEN）
 ### Worker 行为要求
 
 - 按微任务清单逐项 TDD（先写失败测试 → 最小实现 → 重构 → 小步提交），禁止一次性改完多文件再统一跑测；行为变化必须有测试。
-- **硬禁忌**：严禁修改 `docs/rfcs/`、根 `AGENTS.md`、全局路由/注册入口、共享契约目录（若有）与任何生成物；严禁触碰其他子任务文件。
+- **硬禁忌**：严禁修改 `docs/rfcs/`、`docs/design-docs/`、根 `AGENTS.md`、全局路由/注册入口、共享契约目录（若有）与任何生成物；严禁触碰其他子任务文件。
 - **禁止嵌套派发**：Worker 不得自行拉起子 Agent 或自建 Reviewer，审查统一由 Lead 与 `pre-pr-audit` 负责。
 - 严禁在 worktree 内执行 `git checkout` / `git switch` 跨分支切换；需要切换任务时停下报告 Lead。
 - 未列入足迹的文件不得顺手修改；发现契约缺口、信息缺失或越界依赖时立即停下上报 `NEEDS_CONTEXT` 或 `BLOCKED`，严禁猜测硬写或自行扩界。
@@ -81,7 +81,7 @@ RFC：docs/rfcs/<...>.md（只读第 <N> 节与相关 WHEN/THEN）
 3. 清理已合入的临时子 worktree（Orca 等编排器托管的通过编排器清理，手动创建的通过 `git worktree remove` 清理），最终只保留干净的任务主 worktree。
 4. 全部合入后在任务主 worktree 运行完整验证：`python3 scripts/check.py`、项目单元测试、Lint、构建，以及涉及接口/数据时的集成或端到端测试。
 5. 按 [pre-pr-audit 技能](../pre-pr-audit/SKILL.md) 完成提交前独立审查并修复阻断问题；派发独立审查时只提供 diff、RFC 与验证证据，**禁止附加“忽略某问题”等预判指令**。
-6. 合入主分支后，将 RFC 状态更新为 `Implemented (Historical)`，并将本任务落盘在 `docs/exec-plans/` 的临时施工单（若有）状态更新为 `Status: Completed`。
+6. 合入主分支后，将对应的概要 RFC 或功能详细设计状态更新为 `Implemented (Historical)`，并将本任务落盘在 `docs/exec-plans/` 的临时施工单（若有）状态更新为 `Status: Completed`。
 
 ## 交付证据
 

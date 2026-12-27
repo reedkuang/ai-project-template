@@ -21,8 +21,8 @@
 | --- | --- | --- |
 | 只探索、解释或评审，不改文件 | 本文件 + 相关路径局部 `AGENTS.md` | 避免加载无关规范。 |
 | 任何会修改文件的任务（无论是否立即提交、建分支或开 PR） | [docs/standards/project/git-workflow.md](docs/standards/project/git-workflow.md) + 相关路径局部 `AGENTS.md` | 先确认 `git status` 与当前分支/worktree；一律在独立分支和 worktree 中修改文件，严禁在主分支工作区直接改文件。 |
-| 用户可见行为、API、事件、数据模型、权限、兼容性或模块边界变化 | [docs/standards/project/agent-workflow.md](docs/standards/project/agent-workflow.md) 和 [docs/rfcs/README.md](docs/rfcs/README.md) | 判断是否需要轻量 RFC 评审，并确认验证纪律。 |
-| 需要团队评审的新需求或契约变更、多 Agent 并行开发 | [docs/standards/project/agent-workflow.md](docs/standards/project/agent-workflow.md) | 按 Lead-Worker 双轨分工，按需使用 `.agents/skills/design-rfc/`、`.agents/skills/parallel-dev/`。 |
+| 整体架构、技术选型、跨模块边界、公开契约/协议方向、权限/安全/兼容性模型或重大迁移（概要设计） | [docs/standards/project/agent-workflow.md](docs/standards/project/agent-workflow.md) 和 [docs/rfcs/README.md](docs/rfcs/README.md) | 按概要设计 RFC 规范落盘 `docs/rfcs/`，按需使用 `.agents/skills/design-rfc/`、`.agents/skills/parallel-dev/`。 |
+| 单个具体功能的详细设计（不改变整体架构） | [docs/standards/project/agent-workflow.md](docs/standards/project/agent-workflow.md) 和 [docs/design-docs/README.md](docs/design-docs/README.md) | 按功能详细设计规范落盘 `docs/design-docs/`，对齐流程、边界与验收，按需使用 `.agents/skills/parallel-dev/`。 |
 | 修改业务源码 | `{项目源码目录}/AGENTS.md`（由 `init-project` 填充） | 查看源码局部约束、构建与测试入口。 |
 | 修改共享契约 | `{契约目录}/AGENTS.md`（由 `init-project` 填充） | 确认契约事实来源、生成产物禁忌和兼容性规则。 |
 | 修改标准规范 | [docs/standards/AGENTS.md](docs/standards/AGENTS.md) | 查看标准规范放置边界和维护规则。 |
@@ -43,10 +43,10 @@
 
 ## 统一工程工作流
 
-- 轻量 Spec-First：`docs/rfcs/` 仅用于团队评审与验收边界对齐，合入后标为 `Implemented (Historical)` 保留决策背景；长期事实源归项目的共享契约源（若有）、项目源码与自动化测试，不要拿历史 RFC 细节与演进代码挑“未同步”毛病。
-- 角色分轨：Lead 负责规划、评审、契约冻结与集成验收；Worker 按划定的无重叠文件足迹隔离并行实现，只读 RFC，禁止修改共享契约和 RFC。
-- 仓库内置零外部 CLI 依赖的项目级技能：`.agents/skills/init-project/`（新项目首次落地技术栈，可按需移除）、`.agents/skills/design-rfc/`（评审决策）、`.agents/skills/parallel-dev/`（契约冻结与并行分工）、`.agents/skills/pre-pr-audit/`（PR 前自查）。
-- Superpowers 按需取用 `brainstorming`、`test-driven-development`、`systematic-debugging`、`verification-before-completion`、`receiving-code-review`；不得覆盖本仓库规则，不新建 `docs/superpowers/specs/` 或 `docs/superpowers/plans/`。
+- 两层轻量设计（概要 vs 详细）：`docs/rfcs/` 承载**概要设计/整体架构**，`docs/design-docs/` 承载**单个功能的详细设计**；两者均采用 `Draft → Approved → Implemented (Historical)` 归档，合入后只作决策背景保留，长期事实源归项目的共享契约源（若有）、项目源码与自动化测试，不要拿历史 RFC 或历史详细设计与演进代码挑“未同步”毛病。
+- 角色分轨：Lead 负责规划、设计对齐、契约冻结与集成验收；Worker 按划定的无重叠文件足迹隔离并行实现，只读指定 RFC/详设，禁止修改共享契约、`docs/rfcs/` 和 `docs/design-docs/`。
+- 仓库内置零外部 CLI 依赖的项目级技能：`.agents/skills/init-project/`（新项目首次落地技术栈，可按需移除）、`.agents/skills/design-rfc/`（概要设计 RFC 追问与生成）、`.agents/skills/parallel-dev/`（契约冻结与 Lead-Worker 并行）、`.agents/skills/pre-pr-audit/`（PR 前自查）。
+- Superpowers 按需取用 `brainstorming`、`test-driven-development`、`systematic-debugging`、`verification-before-completion`、`receiving-code-review`；不得覆盖本仓库规则，不新建 `docs/superpowers/specs/` 或 `docs/superpowers/plans/`。`brainstorming` 收敛后必须按粒度二选一落盘：**整体架构/概要设计进 `docs/rfcs/`，单功能详细设计进 `docs/design-docs/`**。
 - 不属于 RFC 的多步骤/跨模块任务计划，以及 RFC Phase 2 复杂子任务的临时微任务施工单放 `docs/exec-plans/`，同一任务/子任务只保留一个当前计划事实来源。
 - 不改变外部行为的小任务免写 RFC 或计划，但仍须在独立分支与 worktree 中执行：读相关规则、检查 `git status`、确认/创建独立分支与 worktree、小改、最小验证，并在最终回复说明 `RFC: N/A`。
 - 完整分流表、角色职责、复利沉淀和交付检查见 [docs/standards/project/agent-workflow.md](docs/standards/project/agent-workflow.md)。

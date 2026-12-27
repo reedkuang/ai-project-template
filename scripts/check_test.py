@@ -21,6 +21,8 @@ REQUIRED_ENTRIES = [
     "docs/agent-index.md",
     "docs/rfcs/README.md",
     "docs/rfcs/TEMPLATE.md",
+    "docs/design-docs/README.md",
+    "docs/design-docs/TEMPLATE.md",
     "docs/standards/AGENTS.md",
     "docs/standards/project/_INDEX.md",
     "docs/standards/project/agent-workflow.md",
@@ -45,10 +47,10 @@ def _rewrite(path: Path, content: str) -> None:
 
 
 def build_valid_repo(root: Path) -> None:
-    """构造最小合法仓库：15 个必选入口 + 可选的 init-project 技能。"""
+    """构造最小合法仓库：17 个必选入口 + 可选的 init-project 技能。"""
     for name in REQUIRED_ENTRIES:
-        if name == "docs/rfcs/TEMPLATE.md":
-            content = "# RFC 模板\n\nStatus: Draft\n"
+        if name in {"docs/rfcs/TEMPLATE.md", "docs/design-docs/TEMPLATE.md"}:
+            content = "# 设计模板\n\nStatus: Draft\n"
         elif name.startswith(".agents/skills/"):
             skill_name = Path(name).parent.name
             content = (
@@ -76,7 +78,7 @@ class CheckScriptTests(unittest.TestCase):
             <= check.IGNORED
         )
         self.assertEqual(check.REQUIRED, REQUIRED_ENTRIES)
-        self.assertEqual(len(check.REQUIRED), 15)
+        self.assertEqual(len(check.REQUIRED), 17)
         self.assertNotIn(".agents/skills/init-project/SKILL.md", check.REQUIRED)
         self.assertEqual(
             check.FORBIDDEN_ASSETS,
@@ -338,6 +340,57 @@ class CheckScriptTests(unittest.TestCase):
             _rewrite(template, "# RFC 模板\n\n```markdown\nStatus: Draft\n```\n")
             failures = check.collect_failures(root)
             self.assertIn("RFC 模板缺少 Status: Draft", failures)
+
+    def test_design_doc_name_and_status_validation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            build_valid_repo(root)
+            design_docs = root / "docs/design-docs"
+
+            for status in (
+                "Draft",
+                "Approved",
+                "Implemented (Historical)",
+                "Superseded",
+                "Rejected",
+            ):
+                with self.subTest(valid_status=status):
+                    _rewrite(
+                        design_docs / "2026-12-27-feature-detail.md",
+                        f"# 详细设计\n\nStatus: {status}\n",
+                    )
+                    self.assertEqual(check.collect_failures(root), [])
+            (design_docs / "2026-12-27-feature-detail.md").unlink()
+
+            _write(root, "docs/design-docs/BadName.md", "# 详细设计\n\nStatus: Draft\n")
+            failures = check.collect_failures(root)
+            self.assertIn(
+                f"详细设计文档 文件名不符合 YYYY-MM-DD-<short-topic>.md：{Path('docs/design-docs/BadName.md')}",
+                failures,
+            )
+            (design_docs / "BadName.md").unlink()
+
+            _rewrite(design_docs / "2026-12-27-missing-status.md", "# 详细设计\n\n无状态。\n")
+            failures = check.collect_failures(root)
+            self.assertIn(
+                "详细设计文档 必须包含且仅包含一行 Status 声明："
+                f"{Path('docs/design-docs/2026-12-27-missing-status.md')}（发现 0 行）",
+                failures,
+            )
+            (design_docs / "2026-12-27-missing-status.md").unlink()
+
+            _rewrite(design_docs / "2026-12-27-bad-status.md", "# 详细设计\n\nStatus: Unknown\n")
+            failures = check.collect_failures(root)
+            self.assertIn(
+                f"详细设计文档 含非法 Status 行：{Path('docs/design-docs/2026-12-27-bad-status.md')} → Status: Unknown",
+                failures,
+            )
+            (design_docs / "2026-12-27-bad-status.md").unlink()
+
+            template = design_docs / "TEMPLATE.md"
+            _rewrite(template, "# 详细设计模板\n\n无状态。\n")
+            failures = check.collect_failures(root)
+            self.assertIn("详细设计文档 模板缺少 Status: Draft", failures)
 
     def test_markdown_links_and_english_template_residue(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

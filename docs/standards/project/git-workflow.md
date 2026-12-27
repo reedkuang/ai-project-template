@@ -47,12 +47,13 @@
 
 ## 7. 提交规范
 
-提交信息使用 `<type>: <summary>`。涉及 RFC 时，在提交正文注明 `RFC: docs/rfcs/<file>.md`；不涉及 RFC 时注明 `RFC: N/A`。提交粒度应小而完整，避免把无关行为、重构和文档更新混在一个提交。
+提交信息使用 `<type>: <summary>`。涉及概要 RFC 时，在提交正文注明 `RFC: docs/rfcs/<file>.md`；不涉及时注明 `RFC: N/A`（若对应单功能详细设计，可一并注明 `Design: docs/design-docs/<file>.md`）。提交粒度应小而完整，避免把无关行为、重构和文档更新混在一个提交。
 
 ```text
 <type>: <short summary>
 
 RFC: docs/rfcs/YYYY-MM-DD-<short-topic>.md   # 或 RFC: N/A
+Design: docs/design-docs/YYYY-MM-DD-<short-topic>.md   # 如有单功能详细设计
 ```
 
 ## 8. PR 与最终回复
