@@ -18,7 +18,7 @@
 - [概要设计 RFC 模板](rfcs/TEMPLATE.md)
 - [功能详细设计规范](design-docs/README.md)
 - [功能详细设计模板](design-docs/TEMPLATE.md)
-- [独立执行计划指南](exec-plans/PLANS.md)
+- [执行计划指南](exec-plans/PLANS.md)
 - [验证报告说明](verification/README.md)
 
 ## 背景与历史

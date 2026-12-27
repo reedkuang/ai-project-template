@@ -28,7 +28,7 @@
 | [docs/standards/project/agent-workflow.md](docs/standards/project/agent-workflow.md) | 通用 Agent 工程工作流 |
 | [docs/standards/project/git-workflow.md](docs/standards/project/git-workflow.md) | Git 与 worktree 规范 |
 | [docs/standards/project/engineering-principles.md](docs/standards/project/engineering-principles.md) | 跨语言工程红线（注释、安全、测试、错误处理、依赖） |
-| [docs/exec-plans/PLANS.md](docs/exec-plans/PLANS.md) | 独立执行计划指南 |
+| [docs/exec-plans/PLANS.md](docs/exec-plans/PLANS.md) | 执行计划指南（主执行计划与子施工单） |
 | [docs/verification/README.md](docs/verification/README.md) | 验证报告目录说明 |
 | [docs/rfcs/2026-12-26-ai-project-template.md](docs/rfcs/2026-12-26-ai-project-template.md) | 本模板的整体架构 RFC 与方案取舍 |
 | `scripts/check.py` | 语言无关机械护栏：入口、RFC、技能 frontmatter、Markdown 链接与来源残留 |

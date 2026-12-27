@@ -14,7 +14,7 @@
 
 - **整体架构、跨模块边界、技术选型、公开契约/协议方向或重大迁移** → 放 `docs/rfcs/`（见 [概要设计 RFC 规范](../rfcs/README.md)）；
 - **单个具体功能的详细设计** → 放 `docs/design-docs/`；
-- **不改变外部行为的多步骤重构或复杂修复** → 放 `docs/exec-plans/`（见 [独立执行计划指南](../exec-plans/PLANS.md)）；
+- **不改变外部行为的多步骤重构或复杂修复** → 放 `docs/exec-plans/`（见 [执行计划指南](../exec-plans/PLANS.md)）；
 - **不改变外部行为的小任务** → 轻量直做，免写文档。
 
 ## 命名与位置
@@ -32,7 +32,7 @@ Draft → Approved → Implemented (Historical)
 ```
 
 - `Draft`：设计起草与讨论中，尚未确认实施。
-- `Approved`：详细设计已确认，可作为开发、并行切片与验收依据。
+- `Approved`：详细设计已确认并冻结只读，可作为执行计划编写与验收依据。
 - `Implemented (Historical)`：功能已合入落地，仅作为当时设计背景保留。
 - `Superseded` / `Rejected`：被新设计取代或未采纳，保留记录。
 
@@ -46,5 +46,5 @@ Draft → Approved → Implemented (Historical)
 
 ## 与并行开发及审查的衔接
 
-- 功能详细设计状态更新为 `Approved` 后，若需要多 Agent 并行实现，同样可直接通过 `.agents/skills/parallel-dev/` 执行 Phase 1 契约/基线冻结与 Phase 2 无重叠文件足迹派发。
+- 功能详细设计更新为 `Approved` 后即冻结只读；接下来统一进入 `docs/exec-plans/` 编写主执行计划（Phase 1 契约/基线冻结 + Phase 2 切片足迹或有序步骤，复杂子任务按需下钻子施工单），需要并行时按 `.agents/skills/parallel-dev/` 派发子 Agent 或 Worker 实现。
 - 提交前可通过 `.agents/skills/pre-pr-audit/` 对照 `Approved` 详细设计中的 `WHEN/THEN` 验收标准核对测试覆盖。

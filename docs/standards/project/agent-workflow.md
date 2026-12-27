@@ -6,12 +6,12 @@
 
 | 载体 | 职责 | 边界 |
 | --- | --- | --- |
-| `docs/rfcs/` | **概要设计 / 整体架构**：对齐系统级架构、模块边界、核心技术选型、公开契约方向与并行切片；合入后标为 `Implemented (Historical)` | 禁止抄写完整字段清单、表结构 SQL 或函数级实现步骤；历史 RFC 不作为“未同步”依据 |
-| `docs/design-docs/` | **功能详细设计**：对齐单个具体功能的业务/交互流程、内部模块设计、边界条件与 `WHEN/THEN` 验收标准；合入后标为 `Implemented (Historical)` | 禁止抄写完整共享契约 DDL/IDL；历史详细设计不作为“未同步”依据，不承载整体架构决策 |
+| `docs/rfcs/` | **概要设计 / 整体架构**：对齐系统级架构、模块边界、核心技术选型、公开契约方向与验收红线；`Approved` 后冻结只读，合入后标为 `Implemented (Historical)` | 禁止抄写完整字段清单、表结构 SQL 或函数级实现步骤；不承载并行开发切片或冻结 Commit 回填；历史 RFC 不作为“未同步”依据 |
+| `docs/design-docs/` | **功能详细设计**：对齐单个具体功能的业务/交互流程、内部模块设计、边界条件与 `WHEN/THEN` 验收标准；`Approved` 后冻结只读，合入后标为 `Implemented (Historical)` | 禁止抄写完整共享契约 DDL/IDL；不承载并行开发切片或冻结 Commit 回填；历史详细设计不作为“未同步”依据，不承载整体架构决策 |
 | 项目共享契约目录（若有） | 公开接口、Schema、事件契约、数据模型与迁移的唯一真相；具体路径由 `init-project` 落地 | 不承载业务行为叙述 |
 | 项目源码与自动化测试 | 细节行为、错误语义与回归保障的唯一真相 | 不反向替代长期工程规范 |
 | `docs/standards/` | 长期工程规范（“应该怎么做”） | 不放概要/详细设计、临时计划或源契约 |
-| `docs/exec-plans/` | 不属于设计文档的多步骤/跨模块任务临时计划，以及 Phase 2 复杂子任务的临时微任务施工单（扁平目录，顶部标注 `Status: Active` / `Completed`） | 同一任务/子任务只保留一份当前计划；不复制 RFC、详设或契约字段，不承载长期需求 |
+| `docs/exec-plans/` | 设计确认后的主执行计划（契约冻结 SHA、并行切片/文件足迹或串行步骤、派发与合入验收）、复杂子任务施工单，以及独立多步骤重构/修复计划（扁平目录，顶部标注 `Status: Active` / `Completed` / `Superseded`） | 同一任务/子任务只保留一份当前计划；不复制 RFC、详设或契约字段，不承载长期需求 |
 | `docs/verification/` | 复杂变更或高风险任务的验证报告 | 不作为任务进度清单 |
 
 核心原则：
@@ -51,9 +51,9 @@
 ### Lead
 
 - 基于当前分支先创建**任务主 worktree**（有 Orca 等编排工具时优先由编排器创建），在其中通过追问澄清问题、目标与非目标：涉及整体架构/跨模块时按 `design-rfc` 产出概要 RFC（`docs/rfcs/`），单个具体功能按 [功能详细设计模板](../../design-docs/TEMPLATE.md) 产出功能详细设计（`docs/design-docs/`）并确认。
-- 确认通过（`Status: Approved`）后在任务主 worktree 执行 **Phase 1（串行）**：修改项目共享契约与接口定义（若有），运行项目约定的生成命令并核对生成物差异以冻结契约；无独立共享契约时冻结公共接口与基线提交；在 RFC 或详细设计文档中记录冻结提交与验收命令。
-- **Phase 2**：按 `parallel-dev` 将实现切分为文件足迹互不重叠的子任务，基于主 worktree 派生**临时子 worktree** 派发 Worker；派发单须细化到 OpenSpec 粒度的微任务清单与必查边界（复杂子任务可落盘至 `docs/exec-plans/`），且禁止粘贴无关历史上下文；共享契约、`docs/rfcs/`、`docs/design-docs/`、全局路由与生成物不交给 Worker。
-- **Phase 3（串行）**：逐个审查并合回任务主 worktree 且 Rebase 重测（同一 Worker 打回超过 2–3 轮未收敛时熔断，升配模型或由 Lead 接管），合入验收后立即清理已合入的临时子 worktree，完成集成验收和无预判的 `pre-pr-audit` 独立审查；合入目标分支后将对应的 RFC 或功能详细设计状态更新为 `Implemented (Historical)`，并将关联临时施工单状态更新为 `Status: Completed`。
+- 确认通过（`Status: Approved`）后，先在 `docs/exec-plans/YYYY-MM-DD-<topic>.md` 创建主执行计划，在任务主 worktree 执行 **Phase 1（串行）**：修改项目共享契约与接口定义（若有），运行项目约定的生成命令并核对生成物差异以冻结契约；无独立共享契约时冻结公共接口与基线提交；将冻结 Commit SHA 与验收命令记录在主执行计划中（不再回改已 `Approved` 的 RFC 或详设）。
+- **Phase 2**：按主执行计划中的无重叠文件足迹，为复杂子任务按需下钻 `docs/exec-plans/YYYY-MM-DD-<topic>-<task>.md` 子施工单，再按 `parallel-dev` 基于主 worktree 派生**临时子 worktree** 派发子 Agent 或隔离 Worker 并行实现（单人串行则按主执行计划有序步骤推进）；派发单须细化到 OpenSpec 粒度的微任务清单与必查边界，且禁止粘贴无关历史上下文；共享契约、`docs/rfcs/`、`docs/design-docs/`、全局路由与生成物不交给 Worker。
+- **Phase 3（串行）**：逐个审查并合回任务主 worktree 且 Rebase 重测（同一 Worker 打回超过 2–3 轮未收敛时熔断，升配模型或由 Lead 接管），合入验收后立即清理已合入的临时子 worktree，完成集成验收和无预判的 `pre-pr-audit` 独立审查；合入目标分支后将对应的 RFC 或功能详细设计状态更新为 `Implemented (Historical)`，并将主执行计划与全部子施工单状态更新为 `Status: Completed`。
 
 ### Worker
 
@@ -103,11 +103,12 @@
 
 ```text
 brainstorming（方向不清时）
-→ 整体架构/跨模块：design-rfc 产出 Draft RFC（docs/rfcs/）→ Approved
-→ 单功能详细设计：按模板产出 Draft 详设（docs/design-docs/）→ Approved
-→ Lead Phase 1：修改共享契约/接口定义（若有）+ 运行项目生成命令（若适用）冻结契约/基线
-→ Lead Phase 2：parallel-dev 派发 Worker（独立 worktree、无重叠文件足迹）
-→ 串行合入 + Rebase 重测 + 集成验收 → pre-pr-audit → 文档标为 Implemented (Historical)
+→ 整体架构/跨模块：design-rfc 产出 Draft RFC（docs/rfcs/）→ Approved（冻结）
+→ 单功能详细设计：按模板产出 Draft 详设（docs/design-docs/）→ Approved（冻结）
+→ 主执行计划：落盘 docs/exec-plans/YYYY-MM-DD-<topic>.md（Phase 1 冻结清单 + Phase 2 切片足迹/有序步骤 + 按需子施工单）
+→ Lead Phase 1：冻结共享契约/基线，将 Commit SHA 回填至主执行计划
+→ Lead Phase 2：按 parallel-dev 派发子 Agent / Worker（独立 worktree、无重叠足迹；单人串行则按序推进）
+→ Phase 3：串行合入 + Rebase 重测 + pre-pr-audit → 设计文档标 Implemented (Historical)，执行计划标 Completed
 ```
 
 ### 独立多步骤任务

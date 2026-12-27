@@ -21,7 +21,7 @@
 
 - 文件命名：`docs/rfcs/YYYY-MM-DD-<short-topic>.md`。
 - 模板：[TEMPLATE.md](TEMPLATE.md)。
-- 架构级改动若需要多步骤并行落地，由 Lead 在 RFC 的「并行开发切片与文件足迹」中列出 Phase 1 契约/基线冻结清单和 Phase 2 可并行子任务；若下拆为多个独立功能详设，在对应 `docs/design-docs/` 文档中回链本 RFC。
+- RFC 审批通过（`Approved`）后冻结只读；接下来统一由 Lead 在 `docs/exec-plans/YYYY-MM-DD-<topic>.md` 创建主执行计划承载契约冻结与实施切片（复杂单功能可先下拆 `docs/design-docs/` 详细设计，并在详设中回链本 RFC）。
 
 ## 状态流转
 
@@ -46,9 +46,9 @@ Draft → Approved → Implemented (Historical)
 
 ## 评审与实施流程
 
-1. Lead 或需求提出者按模板起草概要 RFC（`Draft`），写清问题、非目标、架构/契约影响索引、可测行为验收与并行切片（或下游功能详设拆分）。
-2. 确认/评审通过后更新为 `Approved`；Phase 1 由 Lead 串行修改共享契约与公共接口定义并运行项目约定的生成命令（若适用）冻结契约；无独立共享契约时冻结公共接口与基线提交。
-3. Phase 2 由 Lead 按文件足迹派发 Worker 并行实现（复杂单个功能可先补充 `docs/design-docs/` 详细设计）；Worker 只读指定文档与已冻结契约，不修改 `docs/rfcs/`、`docs/design-docs/` 和共享契约。
-4. Phase 3 串行合入、Rebase 重测并完成集成验收后，将 RFC 状态更新为 `Implemented (Historical)`。
+1. Lead 或需求提出者按模板起草概要 RFC（`Draft`），写清问题、非目标、架构/契约影响索引与可测行为验收（以及下游功能详设拆分，如有）。
+2. 确认/评审通过后更新为 `Approved`（此后 RFC 冻结只读）；Lead 在 `docs/exec-plans/YYYY-MM-DD-<topic>.md` 创建主执行计划，完成 Phase 1 共享契约/基线冻结并将冻结 Commit SHA 记录在主执行计划中。
+3. Phase 2 由 Lead 按主执行计划中的文件足迹（及按需下钻的子施工单）派发子 Agent 或 Worker 并行实现（单人串行则按有序步骤推进）；Worker 只读指定文档片段、对应子施工单与已冻结契约，不修改 `docs/rfcs/`、`docs/design-docs/` 和共享契约。
+4. Phase 3 串行合入、Rebase 重测并完成集成验收后，将 RFC 状态更新为 `Implemented (Historical)`，并将主执行计划及全部子施工单更新为 `Status: Completed`。
 
 流程细节与角色分工见 [Agent 工程工作流](../standards/project/agent-workflow.md)。项目内置技能位于 `.agents/skills/`：`design-rfc`、`parallel-dev`、`pre-pr-audit`。

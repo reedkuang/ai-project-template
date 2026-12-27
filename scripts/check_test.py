@@ -392,6 +392,72 @@ class CheckScriptTests(unittest.TestCase):
             failures = check.collect_failures(root)
             self.assertIn("详细设计文档 模板缺少 Status: Draft", failures)
 
+    def test_exec_plan_name_and_status_validation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            build_valid_repo(root)
+            exec_plans = root / "docs/exec-plans"
+
+            # 主执行计划与子施工单在全部合法状态下均可通过。
+            for name in ("2026-12-27-topic.md", "2026-12-27-topic-task-a.md"):
+                for status in ("Active", "Completed", "Superseded"):
+                    with self.subTest(name=name, valid_status=status):
+                        _rewrite(exec_plans / name, f"# 执行计划\n\nStatus: {status}\n")
+                        self.assertEqual(check.collect_failures(root), [])
+                (exec_plans / name).unlink()
+
+            # 代码块内的非法 Status 不触发误报。
+            _rewrite(
+                exec_plans / "2026-12-27-fenced.md",
+                "# 执行计划\n\nStatus: Active\n\n```markdown\nStatus: Draft\n```\n",
+            )
+            self.assertEqual(check.collect_failures(root), [])
+            (exec_plans / "2026-12-27-fenced.md").unlink()
+
+            # 非法文件名。
+            _write(root, "docs/exec-plans/BadPlan.md", "# 执行计划\n\nStatus: Active\n")
+            failures = check.collect_failures(root)
+            self.assertIn(
+                f"执行计划 文件名不符合 YYYY-MM-DD-<short-topic>.md：{Path('docs/exec-plans/BadPlan.md')}",
+                failures,
+            )
+            (exec_plans / "BadPlan.md").unlink()
+
+            # 缺少 Status（含仅在代码块中出现）。
+            _rewrite(
+                exec_plans / "2026-12-27-missing-status.md",
+                "# 执行计划\n\n```markdown\nStatus: Active\n```\n",
+            )
+            failures = check.collect_failures(root)
+            self.assertIn(
+                "执行计划 必须包含且仅包含一行 Status 声明："
+                f"{Path('docs/exec-plans/2026-12-27-missing-status.md')}（发现 0 行）",
+                failures,
+            )
+            (exec_plans / "2026-12-27-missing-status.md").unlink()
+
+            # 重复 Status。
+            _rewrite(
+                exec_plans / "2026-12-27-dup-status.md",
+                "# 执行计划\n\nStatus: Active\n\nStatus: Completed\n",
+            )
+            failures = check.collect_failures(root)
+            self.assertIn(
+                "执行计划 必须包含且仅包含一行 Status 声明："
+                f"{Path('docs/exec-plans/2026-12-27-dup-status.md')}（发现 2 行）",
+                failures,
+            )
+            (exec_plans / "2026-12-27-dup-status.md").unlink()
+
+            # 非法状态值（如设计文档状态 Draft/Approved 不允许出现在执行计划中）。
+            _rewrite(exec_plans / "2026-12-27-bad-status.md", "# 执行计划\n\nStatus: Draft\n")
+            failures = check.collect_failures(root)
+            self.assertIn(
+                f"执行计划 含非法 Status 行：{Path('docs/exec-plans/2026-12-27-bad-status.md')} → Status: Draft",
+                failures,
+            )
+            (exec_plans / "2026-12-27-bad-status.md").unlink()
+
     def test_markdown_links_and_english_template_residue(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

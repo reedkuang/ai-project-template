@@ -47,7 +47,7 @@
 - 角色分轨：Lead 负责规划、设计对齐、契约冻结与集成验收；Worker 按划定的无重叠文件足迹隔离并行实现，只读指定 RFC/详设，禁止修改共享契约、`docs/rfcs/` 和 `docs/design-docs/`。
 - 仓库内置零外部 CLI 依赖的项目级技能：`.agents/skills/init-project/`（新项目首次落地技术栈，可按需移除）、`.agents/skills/design-rfc/`（概要设计 RFC 追问与生成）、`.agents/skills/parallel-dev/`（契约冻结与 Lead-Worker 并行）、`.agents/skills/pre-pr-audit/`（PR 前自查）。
 - Superpowers 按需取用 `brainstorming`、`test-driven-development`、`systematic-debugging`、`verification-before-completion`、`receiving-code-review`；不得覆盖本仓库规则，不新建 `docs/superpowers/specs/` 或 `docs/superpowers/plans/`。`brainstorming` 收敛后必须按粒度二选一落盘：**整体架构/概要设计进 `docs/rfcs/`，单功能详细设计进 `docs/design-docs/`**。
-- 不属于 RFC 的多步骤/跨模块任务计划，以及 RFC Phase 2 复杂子任务的临时微任务施工单放 `docs/exec-plans/`，同一任务/子任务只保留一个当前计划事实来源。
+- RFC 或详细设计 `Approved` 后统一在 `docs/exec-plans/` 编写主执行计划（承载契约冻结 SHA、并行切片/文件足迹或有序步骤与合入清单，复杂子任务按需下钻子施工单）；独立多步骤重构计划同样放 `docs/exec-plans/`，同一任务只保留一个当前进度事实源。
 - 不改变外部行为的小任务免写 RFC 或计划，但仍须在独立分支与 worktree 中执行：读相关规则、检查 `git status`、确认/创建独立分支与 worktree、小改、最小验证，并在最终回复说明 `RFC: N/A`。
 - 完整分流表、角色职责、复利沉淀和交付检查见 [docs/standards/project/agent-workflow.md](docs/standards/project/agent-workflow.md)。
 
